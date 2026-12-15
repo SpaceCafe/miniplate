@@ -14,6 +14,15 @@ func (EnvFuncs) Getenv(key string, def ...string) (out string) {
 	return
 }
 
+func (EnvFuncs) GetenvSlice(key string, sep string, def ...string) []string {
+	out, err := EnvFuncs{}.MustGetenvSlice(key, sep, def...)
+	if err != nil {
+		return []string{}
+	}
+
+	return out
+}
+
 func (EnvFuncs) MustGetenv(key string, def ...string) (string, error) {
 	v, ok := os.LookupEnv(key)
 	if ok {
@@ -40,4 +49,17 @@ func (EnvFuncs) MustGetenv(key string, def ...string) (string, error) {
 	}
 
 	return "", fmt.Errorf("%w: environment variable %s not set", ErrInvalidArgument, key)
+}
+
+func (EnvFuncs) MustGetenvSlice(key string, sep string, def ...string) ([]string, error) {
+	out, err := EnvFuncs{}.MustGetenv(key, def...)
+	if err != nil {
+		return nil, err
+	}
+
+	if out == "" {
+		return []string{}, nil
+	}
+
+	return CollectionFuncs{}.SliceTrimSpace(strings.Split(out, sep)), nil
 }

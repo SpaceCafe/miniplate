@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 )
 
 var ErrInvalidDictKey = errors.New("invalid dict key")
@@ -46,4 +47,19 @@ func (CollectionFuncs) Keys(in map[string]any) ([]string, error) {
 
 func (CollectionFuncs) Slice(in ...any) []any {
 	return in
+}
+
+func (CollectionFuncs) SliceTrimSpace(in any) []string {
+	if in == nil {
+		return []string{}
+	}
+
+	v := ConversionFuncs{}.ToStrings(in)
+
+	out := make([]string, len(v))
+	for i := range v {
+		out[i] = strings.TrimSpace(v[i])
+	}
+
+	return out
 }
